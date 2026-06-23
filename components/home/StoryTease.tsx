@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 
 export default function StoryTease() {
@@ -23,13 +24,16 @@ export default function StoryTease() {
             </Link>
           </div>
 
-          {/* Founders photo placeholder */}
+          {/* Founders photo */}
           <div className="relative aspect-[4/3] overflow-hidden rounded">
-            <div className="absolute inset-0 bg-gradient-to-br from-chwf-black/50 to-chwf-black/80 z-10" />
-            <div className="absolute inset-0 bg-gradient-to-br from-chwf-yellow/10 to-chwf-red/10" />
-            <p className="absolute inset-0 flex items-center justify-center font-display text-chwf-white/30 text-xs uppercase tracking-widest text-center px-4">
-              Founders Photo<br />Coming Soon
-            </p>
+            <div className="absolute inset-0 bg-chwf-black/30 z-10" />
+            <Image
+              src="/founders.jpg"
+              alt="Dennis and Sara, founders of Chick-in Waffle"
+              fill
+              className="object-cover"
+              sizes="(max-width: 1024px) 100vw, 50vw"
+            />
           </div>
         </div>
       </div>
