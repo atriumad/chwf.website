@@ -68,7 +68,7 @@ export default function Nav() {
             <Link
               key={l.href}
               href={l.href}
-              className="font-display text-4xl uppercase text-chwf-white hover:text-chwf-yellow transition-colors"
+              className="font-display text-5xl uppercase text-chwf-white hover:text-chwf-yellow transition-colors"
               onClick={() => setOpen(false)}
             >
               {l.label}
