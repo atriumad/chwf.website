@@ -1,0 +1,57 @@
+import Link from 'next/link'
+
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
+
+type ButtonProps = {
+  variant?: ButtonVariant
+  href?: string
+  children: React.ReactNode
+  className?: string
+  type?: 'button' | 'submit' | 'reset'
+  onClick?: () => void
+  external?: boolean
+}
+
+const variantClasses: Record<ButtonVariant, string> = {
+  primary:
+    'bg-chwf-yellow text-chwf-black hover:bg-yellow-300',
+  secondary:
+    'border-2 border-chwf-yellow text-chwf-yellow hover:bg-chwf-yellow hover:text-chwf-black',
+  danger:
+    'bg-chwf-red text-chwf-white hover:bg-red-700',
+  ghost:
+    'text-current underline-offset-4 hover:underline',
+}
+
+const base =
+  'inline-flex items-center justify-center font-display uppercase tracking-widest text-sm px-10 py-5 rounded-none transition-colors duration-200 cursor-pointer'
+
+export default function Button({
+  variant = 'primary',
+  href,
+  children,
+  className = '',
+  type = 'button',
+  onClick,
+  external = false,
+}: ButtonProps) {
+  const classes = `${base} ${variantClasses[variant]} ${className}`
+
+  if (href) {
+    return external ? (
+      <a href={href} target="_blank" rel="noopener noreferrer" className={classes}>
+        {children}
+      </a>
+    ) : (
+      <Link href={href} className={classes}>
+        {children}
+      </Link>
+    )
+  }
+
+  return (
+    <button type={type} onClick={onClick} className={classes}>
+      {children}
+    </button>
+  )
+}
