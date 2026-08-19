@@ -1,6 +1,10 @@
 import type { Metadata } from 'next'
 import { menuCategories } from '@/data/menu'
 import CategoryCard from '@/components/menu/CategoryCard'
+import PageHero from '@/components/ui/PageHero'
+import Checkerboard from '@/components/ui/Checkerboard'
+import Marquee from '@/components/home/Marquee'
+import Button from '@/components/ui/Button'
 
 export const metadata: Metadata = {
   title: 'Menu',
@@ -9,25 +13,48 @@ export const metadata: Metadata = {
 
 export default function MenuPage() {
   return (
-    <div className="bg-chwf-black min-h-screen">
-      {/* Header */}
-      <div className="grain bg-chwf-black pt-24 pb-16 px-6 lg:px-20 max-w-[1440px] mx-auto">
-        <p className="font-display text-xs text-chwf-yellow uppercase tracking-[6px] mb-4">
-          The Menu
-        </p>
-        <h1 className="font-display text-chwf-white uppercase text-[clamp(3rem,8vw,7rem)] leading-none">
-          Real Food.<br />No Shortcuts.
-        </h1>
-      </div>
+    <>
+      <PageHero
+        eyebrow="The Menu"
+        script="straight off the iron"
+        title={
+          <>
+            Real Food.
+            <br />
+            No Shortcuts.
+          </>
+        }
+        intro="Every tender hand-breaded each morning, every waffle pressed to order, eight sauces made in-house."
+      />
 
-      {/* Categories grid */}
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-20 pb-24">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-1">
-          {menuCategories.map((cat) => (
-            <CategoryCard key={cat.id} category={cat} />
-          ))}
+      <Checkerboard />
+
+      <section className="bg-chwf-red py-20 md:py-24">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-20">
+          <div
+            className="stagger grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10"
+            data-scroll
+            data-scroll-offset="10%"
+          >
+            {menuCategories.map((cat, i) => (
+              <CategoryCard key={cat.id} category={cat} index={i} />
+            ))}
+          </div>
+
+          <div className="flex justify-center mt-14">
+            <Button
+              href="https://order.chick-in-waffle.com"
+              external
+              variant="pill"
+              className="text-sm py-4 px-12"
+            >
+              Order Online
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <Marquee />
+    </>
   )
 }

@@ -1,7 +1,10 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { menuCategories } from '@/data/menu'
 import MenuCard from '@/components/menu/MenuCard'
+import PageHero from '@/components/ui/PageHero'
+import Checkerboard from '@/components/ui/Checkerboard'
 import Button from '@/components/ui/Button'
 
 export const dynamicParams = false
@@ -34,41 +37,45 @@ export default async function CategoryPage({
   if (!cat) notFound()
 
   return (
-    <div className="bg-chwf-black min-h-screen">
-      {/* Header */}
-      <div className="grain bg-chwf-black pt-24 pb-16 px-6 lg:px-20 max-w-[1440px] mx-auto">
-        <Button href="/menu" variant="ghost" className="text-white/40 text-xs mb-8 px-0">
-          ← Back to Menu
-        </Button>
-        <p className="font-display text-xs text-chwf-yellow uppercase tracking-[6px] mb-4">
-          {cat.name}
-        </p>
-        <h1 className="font-display text-chwf-white uppercase text-[clamp(3rem,8vw,7rem)] leading-none mb-4">
-          {cat.name}
-        </h1>
-        <p className="font-sans text-white/60 text-lg">{cat.description}</p>
-      </div>
+    <>
+      <PageHero eyebrow="The Menu" title={cat.name} intro={cat.description}>
+        <Link
+          href="/menu"
+          className="font-display text-xs uppercase tracking-[3px] text-chwf-red hover:text-chwf-black transition-colors"
+        >
+          ← All categories
+        </Link>
+      </PageHero>
 
-      {/* Items */}
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-20 pb-24">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-1">
-          {cat.items.map((item) => (
-            <MenuCard key={item.id} item={item} />
-          ))}
-        </div>
+      <Checkerboard />
 
-        {/* Order CTA */}
-        <div className="mt-16 text-center">
-          <Button
-            href="https://order.chick-in-waffle.com"
-            external
-            variant="primary"
-            className="text-base py-5 px-16"
+      <section className="bg-chwf-cream paper-grid py-20 md:py-24">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-20">
+          <div
+            className="stagger grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7"
+            data-scroll
+            data-scroll-offset="10%"
           >
-            Order Now
-          </Button>
+            {cat.items.map((item) => (
+              <MenuCard key={item.id} item={item} />
+            ))}
+          </div>
+
+          <div className="mt-16 flex flex-col sm:flex-row justify-center gap-4">
+            <Button
+              href="https://order.chick-in-waffle.com"
+              external
+              variant="pill"
+              className="text-sm py-4 px-12"
+            >
+              Order Now
+            </Button>
+            <Button href="/menu" variant="pillOutline" className="text-sm py-4 px-12">
+              Back to Menu
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+    </>
   )
 }

@@ -1,6 +1,11 @@
 import type { Metadata } from 'next'
 import { locations } from '@/data/locations'
 import LocationCard from '@/components/locations/LocationCard'
+import LocationsMap from '@/components/locations/LocationsMap'
+import PageHero from '@/components/ui/PageHero'
+import Checkerboard from '@/components/ui/Checkerboard'
+import Marquee from '@/components/home/Marquee'
+import Button from '@/components/ui/Button'
 
 export const metadata: Metadata = {
   title: 'Locations',
@@ -9,38 +14,54 @@ export const metadata: Metadata = {
 
 export default function LocationsPage() {
   return (
-    <div className="bg-chwf-black min-h-screen">
-      {/* Header */}
-      <div className="grain bg-chwf-black pt-24 pb-16 px-6 lg:px-20 max-w-[1440px] mx-auto">
-        <p className="font-display text-xs text-chwf-yellow uppercase tracking-[6px] mb-4">
-          Find Us
-        </p>
-        <h1 className="font-display text-chwf-white uppercase text-[clamp(3rem,8vw,7rem)] leading-none">
-          6 Spots.<br />0 Excuses.
-        </h1>
-      </div>
+    <>
+      <PageHero
+        eyebrow="Find Us"
+        script="always close by"
+        title={
+          <>
+            6 Spots.
+            <br />
+            0 Excuses.
+          </>
+        }
+        intro="Six kitchens across the Kansas City metro, all frying the same way since day one."
+      />
 
-      {/* Map embed */}
-      <div className="w-full h-80 bg-white/5 mb-1">
-        <iframe
-          src="https://maps.google.com/maps?q=chick+in+waffle+kansas+city&output=embed"
-          width="100%"
-          height="100%"
-          loading="lazy"
-          referrerPolicy="no-referrer-when-downgrade"
-          title="Chick-in Waffle locations map"
-          className="border-0"
-        />
-      </div>
+      <Checkerboard />
 
-      {/* Location cards */}
-      <div className="max-w-[1440px] mx-auto px-6 lg:px-20 py-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {locations.map((loc) => (
-            <LocationCard key={loc.id} location={loc} />
-          ))}
+      {/* Map */}
+      <LocationsMap locations={locations} />
+
+      <section className="bg-chwf-yellow paper-grid py-20 md:py-24">
+        <div className="max-w-[1440px] mx-auto px-6 lg:px-20">
+          <div
+            className="stagger grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+            data-scroll
+            data-scroll-offset="10%"
+          >
+            {locations.map((loc) => (
+              <LocationCard key={loc.id} location={loc} />
+            ))}
+          </div>
+
+          <div className="flex flex-col sm:flex-row justify-center gap-4 mt-14">
+            <Button href="/catering" variant="pillOutline" className="text-sm py-4 px-10">
+              Catering
+            </Button>
+            <Button
+              href="https://order.chick-in-waffle.com"
+              external
+              variant="pill"
+              className="text-sm py-4 px-10"
+            >
+              Order Online
+            </Button>
+          </div>
         </div>
-      </div>
-    </div>
+      </section>
+
+      <Marquee />
+    </>
   )
 }
