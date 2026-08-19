@@ -1,4 +1,4 @@
-import { Anton, Barlow_Condensed, Inter } from 'next/font/google'
+import { Anton, Barlow_Condensed, Inter, Yellowtail } from 'next/font/google'
 
 export const anton = Anton({
   weight: '400',
@@ -17,5 +17,13 @@ export const barlowCondensed = Barlow_Condensed({
 export const inter = Inter({
   subsets: ['latin'],
   variable: '--font-inter',
+  display: 'swap',
+})
+
+/** Retro script accent — used for the small hand-lettered words over headlines. */
+export const yellowtail = Yellowtail({
+  weight: '400',
+  subsets: ['latin'],
+  variable: '--font-yellowtail',
   display: 'swap',
 })

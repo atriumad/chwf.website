@@ -1,6 +1,6 @@
 import Link from 'next/link'
 
-type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost'
+type ButtonVariant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'pill' | 'pillOutline'
 
 type ButtonProps = {
   variant?: ButtonVariant
@@ -21,10 +21,15 @@ const variantClasses: Record<ButtonVariant, string> = {
     'bg-chwf-red text-chwf-white hover:bg-red-700',
   ghost:
     'text-current underline-offset-4 hover:underline',
+  // Retro-diner sticker pills — hard offset shadow, snap on press
+  pill:
+    'bg-chwf-yellow text-chwf-black rounded-full border-2 border-chwf-black shadow-[5px_5px_0_0_#0D0D0D] hover:-translate-y-0.5 hover:shadow-[7px_7px_0_0_#0D0D0D] active:translate-y-0 active:shadow-[2px_2px_0_0_#0D0D0D]',
+  pillOutline:
+    'bg-chwf-cream text-chwf-red rounded-full border-2 border-chwf-red shadow-[5px_5px_0_0_#E8250D] hover:-translate-y-0.5 hover:shadow-[7px_7px_0_0_#E8250D] active:translate-y-0 active:shadow-[2px_2px_0_0_#E8250D]',
 }
 
 const base =
-  'inline-flex items-center justify-center font-display uppercase tracking-widest text-sm px-10 py-5 rounded-none transition-colors duration-200 cursor-pointer'
+  'inline-flex items-center justify-center font-display uppercase tracking-widest text-sm px-10 py-5 transition-all duration-200 cursor-pointer'
 
 export default function Button({
   variant = 'primary',

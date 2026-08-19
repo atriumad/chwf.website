@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "locomotive-scroll/dist/locomotive-scroll.css";
 
 @theme {
   /* Colors */
@@ -13,6 +14,7 @@
   --font-display: var(--font-anton);
   --font-condensed: var(--font-barlow-condensed);
   --font-sans: var(--font-inter);
+  --font-script: var(--font-yellowtail);
 }
 
 body {
@@ -51,3 +53,316 @@ body {
 .animation-delay-200 { animation-delay: 200ms; }
 .animation-delay-300 { animation-delay: 300ms; }
 .animation-delay-400 { animation-delay: 400ms; }
+
+/* ---------------------------------------------------------------------------
+   Scroll reveal system — driven by Locomotive Scroll.
+
+   Elements carry `data-scroll` (+ optional `data-scroll-offset` / `-repeat`);
+   Locomotive adds `.is-inview` when they intersect. Everything is gated behind
+   `html.js-scroll` so content stays visible without JS or with reduced motion.
+   --------------------------------------------------------------------------- */
+
+:root {
+  --scroll-progress: 0;
+  --scroll-ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.js-scroll .reveal {
+  opacity: 0;
+  transform: translateY(48px);
+  transition:
+    opacity 0.8s var(--scroll-ease),
+    transform 0.8s var(--scroll-ease);
+}
+
+.js-scroll .reveal.is-inview,
+.js-scroll .is-inview .reveal {
+  opacity: 1;
+  transform: none;
+}
+
+.js-scroll .reveal-scale {
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity 0.7s var(--scroll-ease),
+    transform 0.7s var(--scroll-ease);
+}
+
+.js-scroll .reveal-scale.is-inview,
+.js-scroll .is-inview .reveal-scale {
+  opacity: 1;
+  transform: none;
+}
+
+/* Wipe — bold horizontal clip, good for slab headings */
+.js-scroll .reveal-wipe {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1s var(--scroll-ease);
+}
+
+.js-scroll .reveal-wipe.is-inview,
+.js-scroll .is-inview .reveal-wipe {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Line mask — each child slides up from behind its own overflow box */
+.line-mask {
+  display: block;
+  overflow: hidden;
+}
+
+.js-scroll .line-mask > * {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.9s var(--scroll-ease);
+}
+
+.js-scroll .is-inview .line-mask > *,
+.js-scroll .line-mask.is-inview > * {
+  transform: none;
+}
+
+/* Stagger — children of an .is-inview parent cascade in */
+.js-scroll .stagger > * {
+  opacity: 0;
+  transform: translateY(32px);
+  transition:
+    opacity 0.7s var(--scroll-ease),
+    transform 0.7s var(--scroll-ease);
+}
+
+.js-scroll .stagger.is-inview > * {
+  opacity: 1;
+  transform: none;
+}
+
+.js-scroll .stagger.is-inview > *:nth-child(1) { transition-delay: 0ms; }
+.js-scroll .stagger.is-inview > *:nth-child(2) { transition-delay: 90ms; }
+.js-scroll .stagger.is-inview > *:nth-child(3) { transition-delay: 180ms; }
+.js-scroll .stagger.is-inview > *:nth-child(4) { transition-delay: 270ms; }
+.js-scroll .stagger.is-inview > *:nth-child(5) { transition-delay: 360ms; }
+.js-scroll .stagger.is-inview > *:nth-child(6) { transition-delay: 450ms; }
+.js-scroll .stagger.is-inview > *:nth-child(7) { transition-delay: 540ms; }
+.js-scroll .stagger.is-inview > *:nth-child(8) { transition-delay: 630ms; }
+
+/* Scroll progress bar — fed by --scroll-progress from SmoothScroll */
+.scroll-progress-bar {
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+}
+
+/* Marquee band — track position driven by the element's own scroll --progress */
+.marquee-track {
+  display: flex;
+  width: max-content;
+  transform: translate3d(calc(var(--progress, 0) * -25%), 0, 0);
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .js-scroll .reveal,
+  .js-scroll .reveal-scale,
+  .js-scroll .reveal-wipe,
+  .js-scroll .stagger > *,
+  .js-scroll .line-mask > * {
+    opacity: 1;
+    transform: none;
+    clip-path: none;
+    transition: none;
+  }
+
+  .marquee-track {
+    transform: none;
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Retro-diner kit — checkerboard strips, sticker cards, paper grid, ticker
+   --------------------------------------------------------------------------- */
+
+/* Checkerboard divider — two offset gradients make the alternating squares */
+.checker-strip {
+  --checker-size: 28px;
+  --checker-a: var(--color-chwf-red);
+  --checker-b: var(--color-chwf-cream);
+  height: calc(var(--checker-size) * 2);
+  background-image:
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%, transparent 75%, var(--checker-a) 75%),
+    linear-gradient(45deg, var(--checker-a) 25%, transparent 25%, transparent 75%, var(--checker-a) 75%);
+  background-color: var(--checker-b);
+  background-size: calc(var(--checker-size) * 2) calc(var(--checker-size) * 2);
+  background-position: 0 0, var(--checker-size) var(--checker-size);
+}
+
+/* Sticker card — white edge, hard shadow, slight tilt */
+.sticker {
+  border: 6px solid var(--color-chwf-cream);
+  box-shadow: 10px 10px 0 0 rgba(13, 13, 13, 0.85);
+}
+
+.sticker-tilt-left { transform: rotate(-3deg); }
+.sticker-tilt-right { transform: rotate(2.5deg); }
+
+.js-scroll .sticker-tilt-left.reveal-scale.is-inview,
+.js-scroll .is-inview .sticker-tilt-left.reveal-scale { transform: rotate(-3deg); }
+.js-scroll .sticker-tilt-right.reveal-scale.is-inview,
+.js-scroll .is-inview .sticker-tilt-right.reveal-scale { transform: rotate(2.5deg); }
+
+/* Paper grid — faint graph-paper wash for the light sections */
+.paper-grid {
+  background-image:
+    linear-gradient(to right, rgba(13, 13, 13, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(13, 13, 13, 0.06) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Ticker — always rolling, nudged faster by scroll velocity */
+@keyframes ticker-roll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-33.333%, 0, 0); }
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker-roll 28s linear infinite;
+}
+
+.ticker-track:hover {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ticker-track { animation: none; }
+}
+
+/* Article body — MDX output from /content/news */
+.article-body {
+  color: color-mix(in srgb, var(--color-chwf-black) 78%, transparent);
+  font-size: 1.0625rem;
+  line-height: 1.75;
+}
+
+.article-body > * + * {
+  margin-top: 1.25rem;
+}
+
+.article-body h1,
+.article-body h2,
+.article-body h3 {
+  font-family: var(--font-display), sans-serif;
+  color: var(--color-chwf-black);
+  text-transform: uppercase;
+  line-height: 0.9;
+  margin-top: 2.5rem;
+}
+
+.article-body h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.article-body h2 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); }
+.article-body h3 { font-size: clamp(1.35rem, 2.4vw, 1.75rem); }
+
+.article-body a {
+  color: var(--color-chwf-red);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.article-body ul,
+.article-body ol {
+  padding-left: 1.25rem;
+}
+
+.article-body ul { list-style: disc; }
+.article-body ol { list-style: decimal; }
+.article-body li + li { margin-top: 0.5rem; }
+
+.article-body blockquote {
+  border-left: 4px solid var(--color-chwf-red);
+  padding-left: 1.25rem;
+  font-style: italic;
+}
+
+.article-body img {
+  border: 6px solid var(--color-chwf-cream);
+  box-shadow: 10px 10px 0 0 rgba(13, 13, 13, 0.85);
+  max-width: 100%;
+  height: auto;
+}
+
+/* ---------------------------------------------------------------------------
+   Locations map — MapLibre markers and popups in the diner language
+   --------------------------------------------------------------------------- */
+
+.chwf-pin {
+  width: 38px;
+  height: 38px;
+  border-radius: 9999px;
+  border: 3px solid var(--color-chwf-black);
+  background: var(--color-chwf-yellow);
+  box-shadow: 4px 4px 0 0 var(--color-chwf-black);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-display), sans-serif;
+  color: var(--color-chwf-black);
+  font-size: 15px;
+  line-height: 1;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.chwf-pin:hover,
+.chwf-pin:focus-visible {
+  background: var(--color-chwf-red);
+  color: var(--color-chwf-cream);
+  transform: translateY(-3px);
+  outline: none;
+}
+
+.chwf-popup .maplibregl-popup-content {
+  background: var(--color-chwf-cream);
+  border: 2px solid var(--color-chwf-black);
+  border-radius: 0;
+  box-shadow: 6px 6px 0 0 var(--color-chwf-black);
+  padding: 16px 18px;
+}
+
+.chwf-popup .maplibregl-popup-tip {
+  display: none;
+}
+
+.chwf-popup-title {
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--color-chwf-black);
+  margin-bottom: 4px;
+}
+
+.chwf-popup-address {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 13px;
+  color: rgba(13, 13, 13, 0.65);
+  margin-bottom: 10px;
+}
+
+.chwf-popup-link {
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  font-size: 11px;
+  color: var(--color-chwf-red);
+}
+
+.maplibregl-ctrl-group {
+  border: 2px solid var(--color-chwf-black) !important;
+  border-radius: 0 !important;
+  box-shadow: 4px 4px 0 0 var(--color-chwf-black) !important;
+  background: var(--color-chwf-cream) !important;
+}
+
+.maplibregl-ctrl-attrib {
+  font-family: var(--font-inter), sans-serif;
+  font-size: 10px;
+}
