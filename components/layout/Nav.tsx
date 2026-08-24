@@ -50,12 +50,12 @@ export default function Nav() {
             <Image
               src="/logo.png"
               alt="Chick-in Waffle"
-              width={4286}
-              height={2005}
+              width={3301}
+              height={1623}
               loading="eager"
               fetchPriority="high"
               sizes="120px"
-              className="h-9 md:h-10 w-auto"
+              className="h-9 md:h-10 w-auto brightness-0"
             />
           </Link>
 
@@ -100,10 +100,10 @@ export default function Nav() {
               <Image
                 src="/logo.png"
                 alt="Chick-in Waffle"
-                width={4286}
-                height={2005}
+                width={3301}
+                height={1623}
                 sizes="120px"
-                className="h-9 md:h-10 w-auto"
+                className="h-9 md:h-10 w-auto brightness-0"
               />
             </Link>
             <button
