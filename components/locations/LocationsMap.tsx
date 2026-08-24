@@ -2,17 +2,25 @@
 
 import { useEffect, useRef, useState } from 'react'
 import 'maplibre-gl/dist/maplibre-gl.css'
-import type { Map as MapLibreMap, StyleSpecification } from 'maplibre-gl'
+import type { ExpressionSpecification, Map as MapLibreMap, StyleSpecification } from 'maplibre-gl'
 import type { Location } from '@/data/locations'
 
 const BRAND = {
   cream: '#FFF5E1',
-  paper: '#F3E7CE',
-  sand: '#EAD9B4',
-  building: '#E9D8B6',
+  paper: '#F7EDD8',
+  sand: '#EFE2C2',
+  park: '#E6E5C6',
+  water: '#A3D9D1', // the teal lifted straight off the wordmark
+  waterEdge: '#7FC3B9',
+  building: '#EADCBB',
   black: '#0D0D0D',
   yellow: '#FFD000',
+  red: '#E8250D',
 }
+
+/** `class` is a string property; match beats the removed legacy filter syntax. */
+const roadClass = (...classes: string[]) =>
+  ['match', ['get', 'class'], classes, true, false] as unknown as ExpressionSpecification
 
 /**
  * Hand-rolled style over OpenFreeMap's OpenMapTiles vector source.
@@ -40,18 +48,35 @@ const style: StyleSpecification = {
       paint: { 'fill-color': BRAND.paper },
     },
     {
+      id: 'landuse',
+      type: 'fill',
+      source: 'ofm',
+      'source-layer': 'landuse',
+      paint: { 'fill-color': BRAND.sand, 'fill-opacity': 0.55 },
+    },
+    {
       id: 'park',
       type: 'fill',
       source: 'ofm',
       'source-layer': 'park',
-      paint: { 'fill-color': BRAND.paper, 'fill-opacity': 0.9 },
+      paint: { 'fill-color': BRAND.park, 'fill-opacity': 0.9 },
     },
     {
       id: 'water',
       type: 'fill',
       source: 'ofm',
       'source-layer': 'water',
-      paint: { 'fill-color': BRAND.sand },
+      paint: { 'fill-color': BRAND.water },
+    },
+    {
+      id: 'waterway',
+      type: 'line',
+      source: 'ofm',
+      'source-layer': 'waterway',
+      paint: {
+        'line-color': BRAND.waterEdge,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 14, 2.4],
+      },
     },
     {
       id: 'building',
@@ -59,17 +84,41 @@ const style: StyleSpecification = {
       source: 'ofm',
       'source-layer': 'building',
       minzoom: 13,
-      paint: { 'fill-color': BRAND.building, 'fill-outline-color': 'rgba(13,13,13,0.18)' },
+      paint: { 'fill-color': BRAND.building, 'fill-outline-color': 'rgba(13,13,13,0.2)' },
     },
     {
       id: 'roads-minor',
       type: 'line',
       source: 'ofm',
       'source-layer': 'transportation',
-      filter: ['!in', 'class', 'motorway', 'trunk', 'primary'],
+      minzoom: 11,
+      filter: roadClass('minor', 'service', 'track'),
       paint: {
-        'line-color': 'rgba(13,13,13,0.18)',
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.4, 14, 1.6],
+        'line-color': 'rgba(13,13,13,0.16)',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 11, 0.4, 16, 2],
+      },
+    },
+    {
+      id: 'roads-secondary',
+      type: 'line',
+      source: 'ofm',
+      'source-layer': 'transportation',
+      filter: roadClass('secondary', 'tertiary'),
+      paint: {
+        'line-color': 'rgba(13,13,13,0.26)',
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.4, 16, 3],
+      },
+    },
+    {
+      id: 'roads-primary-casing',
+      type: 'line',
+      source: 'ofm',
+      'source-layer': 'transportation',
+      filter: roadClass('primary'),
+      paint: {
+        'line-color': BRAND.black,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.6, 16, 6],
+        'line-opacity': 0.75,
       },
     },
     {
@@ -77,10 +126,10 @@ const style: StyleSpecification = {
       type: 'line',
       source: 'ofm',
       'source-layer': 'transportation',
-      filter: ['==', 'class', 'primary'],
+      filter: roadClass('primary'),
       paint: {
-        'line-color': 'rgba(13,13,13,0.45)',
-        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.8, 14, 3],
+        'line-color': BRAND.cream,
+        'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.6, 16, 3.4],
       },
     },
     {
@@ -88,10 +137,11 @@ const style: StyleSpecification = {
       type: 'line',
       source: 'ofm',
       'source-layer': 'transportation',
-      filter: ['in', 'class', 'motorway', 'trunk'],
+      filter: roadClass('motorway', 'trunk'),
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': BRAND.black,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 7, 2.4, 14, 8],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6, 2.6, 10, 5, 16, 12],
       },
     },
     {
@@ -99,10 +149,11 @@ const style: StyleSpecification = {
       type: 'line',
       source: 'ofm',
       'source-layer': 'transportation',
-      filter: ['in', 'class', 'motorway', 'trunk'],
+      filter: roadClass('motorway', 'trunk'),
+      layout: { 'line-cap': 'round', 'line-join': 'round' },
       paint: {
         'line-color': BRAND.yellow,
-        'line-width': ['interpolate', ['linear'], ['zoom'], 7, 1.2, 14, 5],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6, 1.1, 10, 2.4, 16, 7],
       },
     },
     {
@@ -110,11 +161,11 @@ const style: StyleSpecification = {
       type: 'line',
       source: 'ofm',
       'source-layer': 'boundary',
-      filter: ['<=', 'admin_level', 4],
+      filter: ['<=', ['get', 'admin_level'], 6],
       paint: {
-        'line-color': 'rgba(13,13,13,0.35)',
-        'line-dasharray': [3, 2],
-        'line-width': 1,
+        'line-color': 'rgba(13,13,13,0.3)',
+        'line-dasharray': [2, 3],
+        'line-width': ['interpolate', ['linear'], ['zoom'], 6, 0.6, 12, 1.4],
       },
     },
   ],
@@ -145,6 +196,11 @@ export default function LocationsMap({ locations }: { locations: Location[] }) {
       try {
         const maplibre = await import('maplibre-gl')
         if (cancelled || !container) return
+
+        // MapLibre v6 resolves its worker from `import.meta.url`, which Turbopack
+        // rewrites to a hashed chunk path — the worker then 404s and every tile
+        // stays unparsed. Point it at the copy vendored into /public instead.
+        maplibre.setWorkerUrl('/maplibre/maplibre-gl-worker.mjs')
 
         const map = new maplibre.Map({
           container,
@@ -180,7 +236,13 @@ export default function LocationsMap({ locations }: { locations: Location[] }) {
         })
 
         if (locations.length > 1) {
-          map.fitBounds(bounds, { padding: 90, maxZoom: 12, duration: 0 })
+          // The map band is wide and short, so vertical padding is what caps the
+          // zoom — keep it tight and let the pins fill the frame.
+          map.fitBounds(bounds, {
+            padding: { top: 48, bottom: 48, left: 80, right: 80 },
+            maxZoom: 11,
+            duration: 0,
+          })
         }
 
         // If the vector source never loads (blocked worker, offline tile host),
